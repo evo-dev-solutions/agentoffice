@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title data-i18n="meta.title">AgentOffice — a software company run by AI agents</title>
+    <meta
+      name="description"
+      data-i18n-attr="content:meta.description"
+      content="Watch a product owner, an architect, developers, a tester and DevOps ship a project in a live virtual office: kanban, timeline, replay, and optional real AI."
+    />
+    <meta name="theme-color" content="#f6efe4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AgentOffice — a software company run by AI agents" />
+    <meta
+      property="og:description"
+      content="A live virtual office where agents plan, build, review, test and ship. Kanban, timeline, replay."
+    />
+    <meta property="og:image" content="https://evo-dev-solutions.netlify.app/agentoffice/social-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#office" data-i18n="skip">Skip to the office</a>
+    <header class="top">
+      <a class="brand" href="./" aria-label="AgentOffice">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="4" y="9" width="24" height="17" rx="4" />
+          <path d="M11 9V7a5 5 0 0 1 10 0v2" />
+          <circle cx="12" cy="17" r="2" />
+          <circle cx="20" cy="17" r="2" />
+        </svg>
+        <span><b>AgentOffice</b><small>Evo Dev Solutions</small></span>
+      </a>
+      <div class="project">
+        <span id="project-title" class="project-title"></span>
+        <span id="mode-badge" class="mode sim" tabindex="0"></span>
+      </div>
+      <nav class="actions">
+        <button id="btn-project" class="btn" data-i18n="nav.project">New project</button>
+        <button id="btn-ai" class="btn" data-i18n="nav.ai">AI provider</button>
+        <button
+          id="btn-theme"
+          class="btn icon"
+          aria-label="Toggle day or night shift"
+          data-i18n-attr="aria-label:theme;title:theme"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" /></svg>
+        </button>
+        <button
+          id="btn-lang"
+          class="btn icon lang"
+          aria-label="Passer en français"
+          title="Français"
+          data-i18n-attr="aria-label:lang.label;title:lang.title"
+        >
+          FR
+        </button>
+        <a
+          class="btn ghost hide-sm"
+          href="https://github.com/evo-dev-solutions/agentoffice"
+          target="_blank"
+          rel="noopener"
+          data-i18n="nav.source"
+          >Source ↗</a
+        >
+      </nav>
+    </header>
+
+    <main class="app">
+      <section class="floor">
+        <div class="office-wrap">
+          <canvas id="office" class="office" role="img" aria-label="Virtual office" tabindex="-1"></canvas>
+          <div id="onboard" class="onboard" hidden role="dialog" aria-labelledby="onboard-title">
+            <h3 id="onboard-title" data-i18n="onboard.title">Welcome to AgentOffice</h3>
+            <p data-i18n="onboard.text"></p>
+            <button class="btn primary" id="onboard-ok" data-i18n="onboard.ok">Start the day</button>
+          </div>
+        </div>
+        <h2 class="sr-only" data-i18n="agents.label">Team</h2>
+        <ul id="agents" class="agents" aria-label="Team" data-i18n-attr="aria-label:agents.label"></ul>
+      </section>
+
+      <aside class="side">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-board" aria-selected="true" aria-controls="panel-board" data-i18n="tab.board">Board</button>
+          <button role="tab" id="tab-timeline" aria-selected="false" aria-controls="panel-timeline" data-i18n="tab.timeline">
+            Timeline
+          </button>
+        </div>
+        <div id="panel-board" role="tabpanel" class="panel board"></div>
+        <div id="panel-timeline" role="tabpanel" class="panel timeline" hidden><ol id="timeline" class="tl"></ol></div>
+      </aside>
+    </main>
+
+    <footer class="dock">
+      <div class="controls">
+        <button id="btn-run" class="btn primary run" aria-pressed="false">
+          <span class="ico-play" aria-hidden="true"></span><span id="run-label" data-i18n="ctl.run">Run</span>
+        </button>
+        <button id="btn-reset" class="btn icon" aria-label="Restart" data-i18n-attr="aria-label:ctl.reset;title:ctl.reset">
+          ↺
+        </button>
+        <div class="speed" role="radiogroup" aria-label="Speed" data-i18n-attr="aria-label:ctl.speed">
+          <button role="radio" data-speed="1" aria-checked="false">1×</button>
+          <button role="radio" data-speed="4" aria-checked="true">4×</button>
+          <button role="radio" data-speed="16" aria-checked="false">16×</button>
+        </div>
+        <output id="clock" class="clock"></output>
+      </div>
+      <ol id="phases" class="phases"></ol>
+      <div id="replay" class="replay" hidden>
+        <label for="replay-range" data-i18n="replay.title">Replay</label>
+        <input id="replay-range" type="range" min="0" max="100" value="100" data-i18n-attr="title:replay.hint" />
+        <button id="replay-live" class="btn" data-i18n="replay.live">Back to the end</button>
+      </div>
+    </footer>
+
+    <dialog id="dlg-project" class="dialog" aria-labelledby="proj-title">
+      <form method="dialog" id="project-form">
+        <header><h2 id="proj-title" data-i18n="proj.title">Start a project</h2></header>
+        <p class="muted" data-i18n="proj.intro"></p>
+        <fieldset class="briefs">
+          <legend data-i18n="proj.brief">Brief</legend>
+          <div id="brief-list"></div>
+        </fieldset>
+        <label class="field"
+          ><span data-i18n="proj.custom">Or describe your own feature</span
+          ><input id="custom-brief" maxlength="60" data-i18n-attr="placeholder:proj.customPh"
+        /></label>
+        <div class="grid2">
+          <label class="field"
+            ><span data-i18n="proj.devs">Developers</span
+            ><select id="cfg-devs">
+              <option>1</option>
+              <option selected>2</option>
+              <option>3</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-i18n="proj.wip">Stories per developer (WIP)</span
+            ><select id="cfg-wip">
+              <option selected>1</option>
+              <option>2</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-i18n="proj.review">Code review by</span
+            ><select id="cfg-review">
+              <option value="architect" data-i18n="proj.reviewArchitect">the architect</option>
+              <option value="peer" data-i18n="proj.reviewPeer">another developer</option>
+            </select></label
+          >
+          <label class="field"
+            ><span data-i18n="proj.seed">Random seed</span><input id="cfg-seed" type="number" min="1" max="99999" value="7"
+          /></label>
+          <label class="field"
+            ><span><span data-i18n="proj.bugs">Bug rate in testing</span> <output id="out-bugs"></output></span
+            ><input id="cfg-bugs" type="range" min="0" max="60" step="5" value="25"
+          /></label>
+          <label class="field"
+            ><span><span data-i18n="proj.changes">Review change rate</span> <output id="out-changes"></output></span
+            ><input id="cfg-changes" type="range" min="0" max="60" step="5" value="15"
+          /></label>
+        </div>
+        <div class="row end">
+          <button class="btn" value="cancel" data-i18n="proj.cancel">Cancel</button>
+          <button class="btn primary" id="project-start" value="start" data-i18n="proj.start">Start project</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dlg-ai" class="dialog" aria-labelledby="ai-title">
+      <form method="dialog" id="ai-form">
+        <header><h2 id="ai-title" data-i18n="ai.title">AI provider</h2></header>
+        <p class="muted" data-i18n="ai.intro"></p>
+        <label class="radio"
+          ><input type="radio" name="provider" value="sim" checked />
+          <span data-i18n="ai.sim">Simulated (no network)</span></label
+        >
+        <label class="radio"
+          ><input type="radio" name="provider" value="anthropic" />
+          <span data-i18n="ai.anthropic">Anthropic Claude, with my API key</span></label
+        >
+        <div id="ai-fields" class="ai-fields">
+          <label class="field"
+            ><span data-i18n="ai.key">API key</span><input id="ai-key" type="password" autocomplete="off" spellcheck="false"
+          /></label>
+          <label class="field"><span data-i18n="ai.model">Model</span><input id="ai-model" spellcheck="false" /></label>
+          <label class="radio"
+            ><input type="checkbox" id="ai-remember" />
+            <span data-i18n="ai.remember">Keep the key for this browser tab only</span></label
+          >
+          <p class="muted small" data-i18n="ai.privacy"></p>
+          <p class="muted small" id="ai-limit"></p>
+        </div>
+        <div class="row end">
+          <button class="btn" value="cancel" data-i18n="proj.cancel">Cancel</button>
+          <button class="btn primary" value="save" data-i18n="ai.save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript><p class="noscript">AgentOffice needs JavaScript.</p></noscript>
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
