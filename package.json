@@ -9,7 +9,7 @@
     "type": "git",
     "url": "https://github.com/evo-dev-solutions/agentoffice.git"
   },
-  "homepage": "https://evo-dev-solutions.netlify.app/agentoffice/",
+  "homepage": "https://evo-dev-solutions.github.io/agentoffice/",
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",

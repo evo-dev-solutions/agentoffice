@@ -1,6 +1,6 @@
 # AgentOffice launch kit (drafts, not posted)
 
-Live: https://evo-dev-solutions.netlify.app/agentoffice/ · Code: https://github.com/evo-dev-solutions/agentoffice
+Live: https://evo-dev-solutions.github.io/agentoffice/ · Code: https://github.com/evo-dev-solutions/agentoffice
 
 ## One-liner
 
